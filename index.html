@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IPL Management System</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <!-- Google Fonts loaded in CSS -->
+</head>
+<body>
+
+<!-- ============================================================
+     TOAST CONTAINER
+     ============================================================ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ============================================================
+     TOP HEADER + NAVIGATION
+     ============================================================ -->
+<header class="top-header">
+  <div class="header-inner">
+    <a class="logo" href="#" onclick="showSection('dashboard')">
+      <div class="logo-icon">🏏</div>
+      <div class="logo-text">IPL <span>Management</span></div>
+    </a>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="#" data-nav="dashboard" onclick="showSection('dashboard')">🏠 Dashboard</a></li>
+        <li><a href="#" data-nav="teams"     onclick="showSection('teams')">🏏 Teams</a></li>
+        <li><a href="#" data-nav="players"   onclick="showSection('players')">👨‍🏫 Players</a></li>
+        <li><a href="#" data-nav="matches"   onclick="showSection('matches')">🏟️ Matches</a></li>
+        <li><a href="#" data-nav="sponsors"  onclick="showSection('sponsors')">💰 Sponsors</a></li>
+        <li><a href="#" data-nav="stadiums"  onclick="showSection('stadiums')">🗺️ Venues</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- ============================================================
+     MAIN CONTENT
+     ============================================================ -->
+<main class="main-wrapper">
+
+  <!-- ========================================================
+       DASHBOARD SECTION
+       ======================================================== -->
+  <section class="page-section active" id="section-dashboard">
+    <div class="page-title">
+      <div class="icon">🏠</div>
+      IPL Management — Dashboard
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon gold">🏏</div>
+        <div class="stat-info"><p>Teams</p><h3 id="stat-teams">—</h3></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon cyan">👨‍🏫</div>
+        <div class="stat-info"><p>Players</p><h3 id="stat-players">—</h3></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">🏟️</div>
+        <div class="stat-info"><p>Matches</p><h3 id="stat-matches">—</h3></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">💰</div>
+        <div class="stat-info"><p>Sponsors</p><h3 id="stat-sponsors">—</h3></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">🗺️</div>
+        <div class="stat-info"><p>Stadiums</p><h3 id="stat-stadiums">—</h3></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon gold">💎</div>
+        <div class="stat-info"><p>Total Sponsorship</p><h3 id="stat-prize" style="font-size:1.1rem">—</h3></div>
+      </div>
+    </div>
+
+    <!-- Points Table (APPLICATION LOGIC) -->
+    <div class="page-title" style="font-size:1.3rem;margin-top:1.5rem">
+      <div class="icon" style="width:36px;height:36px;font-size:1rem">📊</div>
+      IPL Points Table
+    </div>
+
+    <div class="table-card">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Team</th>
+              <th>M</th>
+              <th>W</th>
+              <th>L</th>
+              <th>Pts</th>
+              <th>NRR</th>
+            </tr>
+          </thead>
+          <tbody id="pointsTableBody">
+            <tr><td colspan="7"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="padding:12px 16px;font-size:0.78rem;color:var(--text-muted)">
+        🟢 Green rows = Playoff qualification zone (Top 4)
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       TEAMS SECTION
+       ======================================================== -->
+  <section class="page-section" id="section-teams">
+    <div class="page-title">
+      <div class="icon">🏏</div>
+      Teams Management
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="teamSearch" placeholder="Search teams..." oninput="searchTeams(this.value)"/>
+      </div>
+      <!-- Navigation Buttons -->
+      <div class="nav-btns">
+        <button class="nav-btn" onclick="navTeams('first')" title="First Record">⏮ First</button>
+        <button class="nav-btn" onclick="navTeams('prev')"  title="Previous Record">◀ Prev</button>
+        <button class="nav-btn" onclick="navTeams('next')"  title="Next Record">Next ▶</button>
+        <button class="nav-btn" onclick="navTeams('last')"  title="Last Record">Last ⏭</button>
+      </div>
+      <button class="btn btn-primary" onclick="openAddTeam()">➕ Add Team</button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Team Name</th><th>Players</th><th>Sponsorship</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="teamsTableBody">
+            <tr><td colspan="5"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       PLAYERS SECTION
+       ======================================================== -->
+  <section class="page-section" id="section-players">
+    <div class="page-title">
+      <div class="icon">👨‍🏫</div>
+      Players Management
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="playerSearch" placeholder="Search by name or nationality..." oninput="searchPlayers(this.value)"/>
+      </div>
+      <div class="nav-btns">
+        <button class="nav-btn" onclick="navPlayers('first')">⏮ First</button>
+        <button class="nav-btn" onclick="navPlayers('prev')">◀ Prev</button>
+        <button class="nav-btn" onclick="navPlayers('next')">Next ▶</button>
+        <button class="nav-btn" onclick="navPlayers('last')">Last ⏭</button>
+      </div>
+      <button class="btn btn-primary" onclick="openAddPlayer()">➕ Add Player</button>
+      <button class="btn btn-secondary" onclick="loadContracts(); openModal('contractModal')">📋 Contracts</button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Team</th><th>Role</th><th>Nationality</th><th>Batting</th><th>Contract Price</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="playersTableBody">
+            <tr><td colspan="8"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       MATCHES SECTION
+       ======================================================== -->
+  <section class="page-section" id="section-matches">
+    <div class="page-title">
+      <div class="icon">🏟️</div>
+      Matches Management
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="openAddMatch()">➕ Add Match</button>
+      <button class="btn btn-secondary" onclick="loadMatches()">🔄 Refresh</button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Date</th><th>Type</th><th>Venue</th><th>Teams</th><th>Result</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="matchesTableBody">
+            <tr><td colspan="7"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       SPONSORS SECTION
+       ======================================================== -->
+  <section class="page-section" id="section-sponsors">
+    <div class="page-title">
+      <div class="icon">💰</div>
+      Sponsors Management
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="sponsorSearch" placeholder="Search sponsors..." oninput="searchSponsors(this.value)"/>
+      </div>
+      <button class="btn btn-primary" onclick="openAddSponsor()">➕ Add Sponsor</button>
+    </div>
+
+    <div class="table-card" style="margin-bottom:1.5rem">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Company</th><th>Country</th><th>Teams</th><th>Total Amount</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="sponsorsTableBody">
+            <tr><td colspan="6"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- APPLICATION LOGIC: Sponsor Amount Calculation -->
+    <div class="page-title" style="font-size:1.2rem">
+      <div class="icon" style="width:32px;height:32px;font-size:0.9rem">📊</div>
+      Sponsorship by Team (Application Logic)
+    </div>
+    <div class="table-card">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Team</th><th>Sponsors</th><th>Count</th><th>Total Amt (Cr)</th></tr>
+          </thead>
+          <tbody id="sponsorAmountBody">
+            <tr><td colspan="5"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       STADIUMS & UMPIRES SECTION
+       ======================================================== -->
+  <section class="page-section" id="section-stadiums">
+    <div class="page-title">
+      <div class="icon">🗺️</div>
+      Venues & Umpires
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start">
+
+      <!-- Stadiums -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+          <h3 style="font-family:'Rajdhani',sans-serif;color:var(--gold);font-size:1.1rem">🏟️ Stadiums</h3>
+          <button class="btn btn-primary btn-sm" onclick="openAddStadium()">➕ Add</button>
+        </div>
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>ID</th><th>Stadium</th><th>City</th><th>Capacity</th><th></th></tr></thead>
+              <tbody id="stadiumsTableBody"><tr><td colspan="5"><div class="spinner"></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Umpires -->
+      <div>
+        <div style="margin-bottom:1rem">
+          <h3 style="font-family:'Rajdhani',sans-serif;color:var(--gold);font-size:1.1rem">🧑‍⚖️ Umpires</h3>
+        </div>
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>Country</th><th>Experience</th></tr></thead>
+              <tbody id="umpiresTableBody"><tr><td colspan="4"><div class="spinner"></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main><!-- /main-wrapper -->
+
+
+<!-- ============================================================
+     MODALS
+     ============================================================ -->
+
+<!-- ---- TEAM MODAL ---- -->
+<div class="modal-overlay" id="teamModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="teamModalTitle">Add New Team</span>
+      <button class="modal-close" onclick="closeModal('teamModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="teamForm">
+        <input type="hidden" id="teamIdField"/>
+        <div class="form-group">
+          <label for="teamNameField">Team Name *</label>
+          <input type="text" id="teamNameField" placeholder="e.g. Mumbai Indians" required/>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('teamModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTeam()">💾 Save Team</button>
+    </div>
+  </div>
+</div>
+
+<!-- ---- PLAYER MODAL ---- -->
+<div class="modal-overlay" id="playerModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="playerModalTitle">Add New Player</span>
+      <button class="modal-close" onclick="closeModal('playerModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="playerForm">
+        <input type="hidden" id="playerIdField"/>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="playerNameField" placeholder="Player name" required/>
+          </div>
+          <div class="form-group">
+            <label>Nationality *</label>
+            <input type="text" id="playerNatField" placeholder="e.g. Indian" required/>
+          </div>
+          <div class="form-group">
+            <label>Role *</label>
+            <select id="playerRoleField">
+              <option value="Batsman">Batsman</option>
+              <option value="Bowler">Bowler</option>
+              <option value="All-Rounder">All-Rounder</option>
+              <option value="Wicket-Keeper">Wicket-Keeper</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Batting Style *</label>
+            <select id="playerBatField">
+              <option value="Right-Hand">Right-Hand</option>
+              <option value="Left-Hand">Left-Hand</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Bowling Style</label>
+            <input type="text" id="playerBowlField" placeholder="e.g. Right-arm Fast"/>
+          </div>
+          <div class="form-group">
+            <label>Assign Team</label>
+            <select id="playerTeamField"><option value="">Select Team</option></select>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('playerModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="savePlayer()">💾 Save Player</button>
+    </div>
+  </div>
+</div>
+
+<!-- ---- MATCH MODAL (with auto-winner logic) ---- -->
+<div class="modal-overlay" id="matchModal">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <span class="modal-title" id="matchModalTitle">Add New Match</span>
+      <button class="modal-close" onclick="closeModal('matchModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="matchForm">
+        <input type="hidden" id="matchIdField"/>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Match Date *</label>
+            <input type="date" id="matchDateField" required/>
+          </div>
+          <div class="form-group">
+            <label>Match Type *</label>
+            <select id="matchTypeField">
+              <option value="League">League</option>
+              <option value="Qualifier">Qualifier</option>
+              <option value="Eliminator">Eliminator</option>
+              <option value="Final">Final</option>
+              <option value="Super Over">Super Over</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Stadium</label>
+            <select id="matchStadiumField"><option value="">Select Stadium</option></select>
+          </div>
+          <div class="form-group">
+            <label>Umpire</label>
+            <select id="matchUmpireField"><option value="">Select Umpire</option></select>
+          </div>
+        </div>
+
+        <!-- Team 1 -->
+        <div style="border:1px solid var(--border);border-radius:10px;padding:1rem;margin-top:1rem">
+          <p style="color:var(--gold);font-weight:700;margin-bottom:0.75rem;font-family:'Rajdhani',sans-serif">TEAM 1</p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Team</label>
+              <select id="matchTeam1Field"><option value="">Select Team</option></select>
+            </div>
+            <div class="form-group">
+              <label>Runs Scored</label>
+              <input type="number" id="matchTeam1Runs" placeholder="e.g. 185" min="0"/>
+            </div>
+            <div class="form-group">
+              <label>Wickets Lost</label>
+              <input type="number" id="matchTeam1Wickets" placeholder="e.g. 6" min="0" max="10"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Team 2 -->
+        <div style="border:1px solid var(--border);border-radius:10px;padding:1rem;margin-top:0.75rem">
+          <p style="color:var(--cyan);font-weight:700;margin-bottom:0.75rem;font-family:'Rajdhani',sans-serif">TEAM 2</p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Team</label>
+              <select id="matchTeam2Field"><option value="">Select Team</option></select>
+            </div>
+            <div class="form-group">
+              <label>Runs Scored</label>
+              <input type="number" id="matchTeam2Runs" placeholder="e.g. 172" min="0"/>
+            </div>
+            <div class="form-group">
+              <label>Wickets Lost</label>
+              <input type="number" id="matchTeam2Wickets" placeholder="e.g. 8" min="0" max="10"/>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:rgba(245,166,35,0.08);border-radius:8px;padding:10px 14px;margin-top:0.75rem;font-size:0.82rem;color:var(--gold)">
+          🤖 <strong>Auto Winner Logic:</strong> Winner is automatically calculated based on runs scored. Higher runs = Win.
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('matchModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMatch()">💾 Save Match</button>
+    </div>
+  </div>
+</div>
+
+<!-- ---- SPONSOR MODAL ---- -->
+<div class="modal-overlay" id="sponsorModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="sponsorModalTitle">Add New Sponsor</span>
+      <button class="modal-close" onclick="closeModal('sponsorModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="sponsorForm">
+        <input type="hidden" id="sponsorIdField"/>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Company Name *</label>
+            <input type="text" id="sponsorNameField" placeholder="e.g. Tata Group" required/>
+          </div>
+          <div class="form-group">
+            <label>Country *</label>
+            <input type="text" id="sponsorCountryField" placeholder="e.g. India" required/>
+          </div>
+          <div class="form-group full-width">
+            <label>Business Domain (Title Sponsors only)</label>
+            <input type="text" id="sponsorDomainField" placeholder="e.g. Conglomerate"/>
+          </div>
+          <div class="form-group full-width" style="flex-direction:row;align-items:center;gap:10px">
+            <input type="checkbox" id="sponsorTitleField" style="width:18px;height:18px;accent-color:var(--gold)"/>
+            <label for="sponsorTitleField" style="text-transform:none;font-size:0.9rem;cursor:pointer">
+              This is a <strong>Title Sponsor</strong>
+            </label>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('sponsorModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSponsor()">💾 Save Sponsor</button>
+    </div>
+  </div>
+</div>
+
+<!-- ---- STADIUM MODAL ---- -->
+<div class="modal-overlay" id="stadiumModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Stadium Details</span>
+      <button class="modal-close" onclick="closeModal('stadiumModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="stadiumForm">
+        <input type="hidden" id="stadiumIdField"/>
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>Stadium Name *</label>
+            <input type="text" id="stadiumNameField" placeholder="e.g. Wankhede Stadium" required/>
+          </div>
+          <div class="form-group">
+            <label>City *</label>
+            <input type="text" id="stadiumCityField" placeholder="e.g. Mumbai" required/>
+          </div>
+          <div class="form-group">
+            <label>Capacity *</label>
+            <input type="number" id="stadiumCapField" placeholder="e.g. 33108" required/>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('stadiumModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStadium()">💾 Save Stadium</button>
+    </div>
+  </div>
+</div>
+
+<!-- ---- CONTRACTS MODAL ---- -->
+<div class="modal-overlay" id="contractModal">
+  <div class="modal" style="max-width:780px">
+    <div class="modal-header">
+      <span class="modal-title">📋 Player Contracts</span>
+      <button class="modal-close" onclick="closeModal('contractModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="table-card">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr><th>Player</th><th>Team</th><th>Year</th><th>Price</th><th>Role</th><th>Retained</th></tr>
+            </thead>
+            <tbody id="contractsTableBody">
+              <tr><td colspan="6"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('contractModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
